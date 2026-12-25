@@ -33,7 +33,7 @@ class StorageEntry {
     required this.lastAccessedAt,
   });
 
-  String get entryKey => '${accountKey}_${folderScope}_${fileName}';
+  String get entryKey => '${accountKey}_${folderScope}_$fileName';
 
   StorageEntry touch([DateTime? timestamp]) {
     return StorageEntry(

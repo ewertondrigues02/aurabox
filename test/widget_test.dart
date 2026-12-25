@@ -2,10 +2,14 @@ import 'package:aurabox/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('renderiza AuraBox com tema escuro exclusivo', (tester) async {
+  testWidgets('renderiza AuraShellPage, navegação e mini-player', (tester) async {
     await tester.pumpWidget(const AuraBoxApp());
 
-    expect(find.text('AuraBox'), findsOneWidget);
-    expect(find.text('Núcleo pronto'), findsOneWidget);
+    expect(find.text('Biblioteca'), findsAtLeastNWidgets(1));
+    expect(find.text('Samba de Verão (Ao Vivo)'), findsOneWidget);
+
+    await tester.tap(find.text('Armazenamento'));
+    await tester.pump();
+    expect(find.text('Cota agregada LRU'), findsOneWidget);
   });
 }

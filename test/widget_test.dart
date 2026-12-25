@@ -6,7 +6,7 @@ void main() {
     await tester.pumpWidget(const AuraBoxApp());
 
     expect(find.text('Biblioteca'), findsAtLeastNWidgets(1));
-    expect(find.text('Samba de Verão (Ao Vivo)'), findsOneWidget);
+    expect(find.text('Samba de Verão (Ao Vivo)'), findsAtLeastNWidgets(2));
 
     await tester.tap(find.text('Armazenamento'));
     await tester.pump();

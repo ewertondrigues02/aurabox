@@ -197,7 +197,7 @@ class SyncStateModel {
     return SyncStateModel.fromJson(jsonDecode(rawJson) as Map<String, dynamic>);
   }
 
-  /// Merge determinístico por mediaId, validando o par <uuid>_<slug>.<ext> + .webp.
+ /// Merge determinístico por mediaId, validando o par `<uuid>_<slug>.<ext>` + .webp.
   SyncStateMergeReport mergeWith(
     SyncStateModel remote, {
     required String actorAccountKey,

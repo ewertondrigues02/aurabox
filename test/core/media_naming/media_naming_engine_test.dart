@@ -120,4 +120,86 @@ void main() {
       expect(result.error, contains('divergente'));
     });
   });
+
+  group('MediaNamingEngine - casos extremos', () {
+    test('normaliza caixa alta e espaços em validatePair', () {
+      const id = '550E8400-E29B-41D4-A716-446655440000';
+      final result = MediaNamingEngine.validatePair(
+        mediaFileName: '  ${id}_MINHA_FAIXA.FLAC  ',
+        thumbnailFileName: '  ${id}_minha_faixa.WEBP  ',
+        expectedKind: MediaKind.audio,
+      );
+      expect(result.isValid, isTrue);
+      expect(result.mediaId, equals(id.toLowerCase()));
+      expect(result.baseName, equals('${id.toLowerCase()}_minha_faixa'));
+    });
+
+    test('valida demais extensões de áudio e vídeo suportadas', () {
+      const id = '550e8400-e29b-41d4-a716-446655440000';
+      for (final ext in ['aac', 'm4a', 'ogg', 'wav']) {
+        final pair = MediaNamingEngine.buildPair(
+          existingMediaId: id,
+          rawTitle: 'Teste Audio',
+          kind: MediaKind.audio,
+          extension: ext,
+        );
+        expect(
+          MediaNamingEngine.validatePair(
+            mediaFileName: pair.mediaFileName,
+            thumbnailFileName: pair.thumbnailFileName,
+            expectedKind: MediaKind.audio,
+          ).isValid,
+          isTrue,
+        );
+      }
+
+      for (final ext in ['mp4', 'mkv', 'webm', 'mov']) {
+        final pair = MediaNamingEngine.buildPair(
+          existingMediaId: id,
+          rawTitle: 'Clipe 1080p',
+          kind: MediaKind.video,
+          extension: ext,
+        );
+        expect(
+          MediaNamingEngine.validatePair(
+            mediaFileName: pair.mediaFileName,
+            thumbnailFileName: pair.thumbnailFileName,
+            expectedKind: MediaKind.video,
+          ).isValid,
+          isTrue,
+        );
+      }
+    });
+
+    test('rejeita incompatibilidade de expectedKind e seed curto no fallback', () {
+      final slug = MediaNamingEngine.toSnakeCaseSlug(
+        '🎵🔥',
+        kind: MediaKind.audio,
+        codecOrExt: 'mp3',
+        fallbackSeed: 'a',
+      );
+      expect(slug, equals('audio_mp3_a00000'));
+
+      final mismatch = MediaNamingEngine.validatePair(
+        mediaFileName:
+            '550e8400-e29b-41d4-a716-446655440000_faixa.flac',
+        thumbnailFileName:
+            '550e8400-e29b-41d4-a716-446655440000_faixa.webp',
+        expectedKind: MediaKind.video,
+      );
+      expect(mismatch.isValid, isFalse);
+    });
+
+    test('substitui existingMediaId inválido por UUID v4 válido', () {
+      final pair = MediaNamingEngine.buildPair(
+        existingMediaId: 'id-invalido',
+        rawTitle: 'Faixa Segura',
+        kind: MediaKind.audio,
+        extension: 'flac',
+      );
+      expect(MediaNamingEngine.isValidUuidV4(pair.mediaId), isTrue);
+      expect(pair.mediaFileName.startsWith('${pair.baseName}.flac'), isTrue);
+      expect(pair.thumbnailFileName.startsWith('${pair.baseName}.webp'), isTrue);
+    });
+  });
 }
